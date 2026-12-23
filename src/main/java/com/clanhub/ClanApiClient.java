@@ -1,0 +1,171 @@
+package com.clanhub;
+
+import com.clanhub.ClanModels.BossProgressPayload;
+import com.clanhub.ClanModels.ClanHubResponse;
+import com.clanhub.ClanModels.ProgressUpdateResponse;
+import com.clanhub.ClanModels.SkillProgressPayload;
+import com.google.gson.Gson;
+import java.io.IOException;
+import java.util.function.Consumer;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import lombok.extern.slf4j.Slf4j;
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.HttpUrl;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
+
+@Slf4j
+@Singleton
+public class ClanApiClient
+{
+    private static final MediaType JSON_MEDIA_TYPE = MediaType.parse("application/json; charset=utf-8");
+
+    private final OkHttpClient okHttpClient;
+    private final Gson gson;
+    private final ClanHubConfig config;
+
+    @Inject
+    public ClanApiClient(OkHttpClient okHttpClient, Gson gson, ClanHubConfig config)
+    {
+        this.okHttpClient = okHttpClient;
+        this.gson = gson;
+        this.config = config;
+    }
+
+    public void fetchHub(String rsn, Consumer<ClanHubResponse> onSuccess, Consumer<String> onError)
+    {
+        HttpUrl base = parseBaseUrl();
+        if (base == null)
+        {
+            onError.accept("Invalid Clan Server URL in plugin settings.");
+            return;
+        }
+
+        HttpUrl.Builder urlBuilder = base.newBuilder().addPathSegments("api/v1/hub");
+        if (rsn != null && !rsn.isBlank())
+        {
+            urlBuilder.addQueryParameter("rsn", rsn.trim());
+        }
+
+        Request.Builder reqBuilder = new Request.Builder()
+            .url(urlBuilder.build())
+            .get();
+        applyApiKeyHeader(reqBuilder);
+
+        enqueueJson(reqBuilder.build(), ClanHubResponse.class, onSuccess, onError);
+    }
+
+    public void postSkillProgress(
+        SkillProgressPayload payload,
+        Consumer<ProgressUpdateResponse> onSuccess,
+        Consumer<String> onError
+    )
+    {
+        postJson("api/v1/progress/skill", payload, ProgressUpdateResponse.class, onSuccess, onError);
+    }
+
+    public void postBossProgress(
+        BossProgressPayload payload,
+        Consumer<ProgressUpdateResponse> onSuccess,
+        Consumer<String> onError
+    )
+    {
+        postJson("api/v1/progress/boss", payload, ProgressUpdateResponse.class, onSuccess, onError);
+    }
+
+    private <T> void postJson(
+        String pathSegments,
+        Object payload,
+        Class<T> responseType,
+        Consumer<T> onSuccess,
+        Consumer<String> onError
+    )
+    {
+        HttpUrl base = parseBaseUrl();
+        if (base == null)
+        {
+            onError.accept("Invalid Clan Server URL in plugin settings.");
+            return;
+        }
+
+        HttpUrl url = base.newBuilder().addPathSegments(pathSegments).build();
+        RequestBody body = RequestBody.create(JSON_MEDIA_TYPE, gson.toJson(payload));
+        Request.Builder reqBuilder = new Request.Builder().url(url).post(body);
+        applyApiKeyHeader(reqBuilder);
+        enqueueJson(reqBuilder.build(), responseType, onSuccess, onError);
+    }
+
+    private HttpUrl parseBaseUrl()
+    {
+        String raw = config.serverUrl();
+        if (raw == null || raw.isBlank())
+        {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.endsWith("/"))
+        {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        return HttpUrl.parse(trimmed);
+    }
+
+    private void applyApiKeyHeader(Request.Builder builder)
+    {
+        String apiKey = config.clanApiKey();
+        if (apiKey != null && !apiKey.isBlank())
+        {
+            builder.header("X-Clan-Key", apiKey.trim());
+        }
+    }
+
+    private <T> void enqueueJson(
+        Request request,
+        Class<T> responseType,
+        Consumer<T> onSuccess,
+        Consumer<String> onError
+    )
+    {
+        okHttpClient.newCall(request).enqueue(new Callback()
+        {
+            @Override
+            public void onFailure(Call call, IOException e)
+            {
+                log.debug("Clan Hub HTTP request failed: {}", e.getMessage());
+                onError.accept("Connection failed: " + e.getMessage());
+            }
+
+            @Override
+            public void onResponse(Call call, Response response)
+            {
+                try (Response res = response)
+                {
+                    ResponseBody body = res.body();
+                    String bodyStr = body != null ? body.string() : "";
+                    if (!res.isSuccessful())
+                    {
+                        String msg = "HTTP " + res.code();
+                        if (!bodyStr.isBlank())
+                        {
+                            msg += ": " + bodyStr;
+                        }
+                        onError.accept(msg);
+                        return;
+                    }
+                    onSuccess.accept(gson.fromJson(bodyStr, responseType));
+                }
+                catch (Exception ex)
+                {
+                    log.warn("Failed parsing Clan Hub server response", ex);
+                    onError.accept("Invalid server response: " + ex.getMessage());
+                }
+            }
+        });
+    }
+}
