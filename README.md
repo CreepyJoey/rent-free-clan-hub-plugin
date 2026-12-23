@@ -4,7 +4,7 @@ A RuneLite plugin showing clan announcements, Skill of the Week, Boss of the Wee
 
 ## Setup
 1. Open the plugin settings in RuneLite.
-2. **Clan Server URL:** Defaults to `https://141.147.108.7.sslip.io` (or point it to your own Clan Hub server).
+2. **Clan Server URL:** Enter your clan's Clan Hub server URL (ask your clan admin, or point it to your own self-hosted server).
 3. **Clan API Key:** Paste the shared key provided by your clan admins.
 
 ## Notes

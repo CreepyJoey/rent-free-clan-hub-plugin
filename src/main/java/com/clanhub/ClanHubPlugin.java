@@ -42,7 +42,7 @@ import net.runelite.client.util.Text;
 
 @Slf4j
 @PluginDescriptor(
-    name = "Clan Hub",
+    name = "Rent Free Clan Hub",
     description = "Clan home panel with announcements, Skill of the Week, Boss of the Week, and Discord bot sync",
     tags = {"clan", "sotw", "botw", "discord", "events"}
 )
@@ -97,7 +97,7 @@ public class ClanHubPlugin extends Plugin
 
         BufferedImage icon = ImageUtil.loadImageResource(getClass(), "/com/clanhub/icon.png");
         navButton = NavigationButton.builder()
-            .tooltip("Clan Hub")
+            .tooltip("Rent Free Clan Hub")
             .icon(icon)
             .priority(50)
             .panel(panel)

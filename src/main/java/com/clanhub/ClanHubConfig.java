@@ -31,7 +31,7 @@ public interface ClanHubConfig extends Config
     )
     default String serverUrl()
     {
-        return "https://141.147.108.7.sslip.io";
+        return "";
     }
 
     @ConfigItem(
