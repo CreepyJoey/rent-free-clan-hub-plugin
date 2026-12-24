@@ -39,7 +39,7 @@ public class CompetitionView extends JPanel
 
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
         content.setBackground(ClanTheme.BG_DARK);
-        content.setBorder(new EmptyBorder(4, 0, 10, 0));
+        content.setBorder(new EmptyBorder(4, 0, 12, 4));
         add(content, BorderLayout.NORTH);
     }
 

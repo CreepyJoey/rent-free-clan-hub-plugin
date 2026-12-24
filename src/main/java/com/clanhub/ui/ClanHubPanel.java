@@ -22,9 +22,11 @@ import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
+import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.ScrollPaneConstants;
@@ -33,6 +35,7 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicComboBoxUI;
+import javax.swing.plaf.basic.BasicScrollBarUI;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.SkillIconManager;
 import net.runelite.client.ui.ColorScheme;
@@ -160,11 +163,22 @@ public class ClanHubPanel extends PluginPanel
 
         JScrollPane scroll = new JScrollPane(cardsPanel);
         scroll.setBorder(null);
+        scroll.setViewportBorder(null);
+        scroll.setBackground(ClanTheme.BG_DARK);
         scroll.setOpaque(false);
+        scroll.getViewport().setBackground(ClanTheme.BG_DARK);
         scroll.getViewport().setOpaque(false);
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
+
+        JScrollBar vBar = scroll.getVerticalScrollBar();
+        vBar.setPreferredSize(new Dimension(6, 0));
+        vBar.setUnitIncrement(16);
+        vBar.setOpaque(true);
+        vBar.setBackground(ClanTheme.BG_DARK);
+        vBar.setBorder(BorderFactory.createEmptyBorder());
+        vBar.setUI(new DarkScrollBarUI());
+
         add(scroll, BorderLayout.CENTER);
     }
 
@@ -192,6 +206,8 @@ public class ClanHubPanel extends PluginPanel
             ColorScheme.DARKER_GRAY_COLOR,
             isHome ? ClanTheme.CARD_HIGHLIGHT_BORDER : ColorScheme.MEDIUM_GRAY_COLOR
         );
+        cardsPanel.revalidate();
+        cardsPanel.repaint();
     }
 
     public void showStatus(String message, boolean isError)
@@ -342,11 +358,78 @@ public class ClanHubPanel extends PluginPanel
         return img;
     }
 
+    private static class DarkScrollBarUI extends BasicScrollBarUI
+    {
+        @Override
+        protected JButton createDecreaseButton(int orientation)
+        {
+            return createZeroButton();
+        }
+
+        @Override
+        protected JButton createIncreaseButton(int orientation)
+        {
+            return createZeroButton();
+        }
+
+        @Override
+        protected void paintTrack(Graphics g, JComponent c, Rectangle trackBounds)
+        {
+            g.setColor(ClanTheme.BG_DARK);
+            g.fillRect(trackBounds.x, trackBounds.y, trackBounds.width, trackBounds.height);
+        }
+
+        @Override
+        protected void paintThumb(Graphics g, JComponent c, Rectangle thumbBounds)
+        {
+            if (thumbBounds.isEmpty() || !scrollbar.isEnabled())
+            {
+                return;
+            }
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(isDragging || isThumbRollover()
+                ? ColorScheme.LIGHT_GRAY_COLOR
+                : ColorScheme.MEDIUM_GRAY_COLOR);
+            int w = Math.max(2, thumbBounds.width - 2);
+            int h = Math.max(6, thumbBounds.height - 2);
+            g2.fillRoundRect(thumbBounds.x + 1, thumbBounds.y + 1, w, h, 4, 4);
+            g2.dispose();
+        }
+
+        private static JButton createZeroButton()
+        {
+            JButton btn = new JButton();
+            btn.setPreferredSize(new Dimension(0, 0));
+            btn.setMinimumSize(new Dimension(0, 0));
+            btn.setMaximumSize(new Dimension(0, 0));
+            return btn;
+        }
+    }
+
     private static class ScrollableCardsPanel extends JPanel implements Scrollable
     {
         ScrollableCardsPanel(CardLayout layout)
         {
             super(layout);
+        }
+
+        @Override
+        public Dimension getPreferredSize()
+        {
+            for (Component comp : getComponents())
+            {
+                if (comp.isVisible())
+                {
+                    Dimension d = comp.getPreferredSize();
+                    Insets insets = getInsets();
+                    return new Dimension(
+                        d.width + insets.left + insets.right,
+                        d.height + insets.top + insets.bottom
+                    );
+                }
+            }
+            return super.getPreferredSize();
         }
 
         @Override
