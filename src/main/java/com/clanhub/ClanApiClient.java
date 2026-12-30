@@ -1,8 +1,5 @@
 package com.clanhub;
 
-import com.clanhub.ClanModels.BingoBoardResponse;
-import com.clanhub.ClanModels.BingoSubmitPayload;
-import com.clanhub.ClanModels.BingoSubmitResponse;
 import com.clanhub.ClanModels.BossProgressPayload;
 import com.clanhub.ClanModels.ClanHubResponse;
 import com.clanhub.ClanModels.ProgressUpdateResponse;
@@ -81,28 +78,6 @@ public class ClanApiClient
     )
     {
         postJson("api/v1/progress/boss", payload, ProgressUpdateResponse.class, onSuccess, onError);
-    }
-
-    public void fetchBingoBoard(Consumer<BingoBoardResponse> onSuccess, Consumer<String> onError)
-    {
-        HttpUrl base = parseBaseUrl();
-        if (base == null)
-        {
-            onError.accept("Invalid Clan Server URL in plugin settings.");
-            return;
-        }
-        HttpUrl url = base.newBuilder().addPathSegments("api/v1/bingo").build();
-        Request req = newRequestBuilder(url).get().build();
-        enqueueJson(req, BingoBoardResponse.class, onSuccess, onError);
-    }
-
-    public void submitBingoProof(
-        BingoSubmitPayload payload,
-        Consumer<BingoSubmitResponse> onSuccess,
-        Consumer<String> onError
-    )
-    {
-        postJson("api/v1/bingo/submit", payload, BingoSubmitResponse.class, onSuccess, onError);
     }
 
     private <T> void postJson(

@@ -8,4 +8,4 @@ A RuneLite plugin showing clan announcements, Skill of the Week, Boss of the Wee
 3. **Clan API Key:** Paste the shared key provided by your clan admins.
 
 ## Notes
-Only connect to a Clan Hub server operated by your clan or someone you trust. When **Sync with Clan Server** is enabled, the plugin sends your IP address, RuneScape username, active Skill of the Week XP, and Boss of the Week KC (plus any Bingo submissions you choose to send) to your configured Clan Server URL. The backend API and Discord bot are hosted separately from this plugin repository.
+Only connect to a Clan Hub server operated by your clan or someone you trust. When **Sync with Clan Server** is enabled, the plugin sends your IP address, RuneScape username, active Skill of the Week XP, and Boss of the Week KC to your configured Clan Server URL. The backend API and Discord bot are hosted separately from this plugin repository.

@@ -1,6 +1,5 @@
 package com.clanhub;
 
-import com.clanhub.ClanModels.BingoSubmitPayload;
 import com.clanhub.ClanModels.BossProgressPayload;
 import com.clanhub.ClanModels.SkillProgressPayload;
 import com.google.gson.Gson;
@@ -29,7 +28,7 @@ public class ClanApiClientTest
     public void testAllRequestsIncludeStaticUserAgentWithoutRsnOrTokens() throws Exception
     {
         List<Request> captured = Collections.synchronizedList(new ArrayList<>());
-        CountDownLatch latch = new CountDownLatch(5);
+        CountDownLatch latch = new CountDownLatch(3);
 
         OkHttpClient client = new OkHttpClient.Builder()
             .addInterceptor(chain ->
@@ -69,13 +68,11 @@ public class ClanApiClientTest
 
         ClanApiClient api = new ClanApiClient(client, new Gson(), config);
         api.fetchHub("SecretRsn", res -> latch.countDown(), err -> latch.countDown());
-        api.fetchBingoBoard(res -> latch.countDown(), err -> latch.countDown());
         api.postSkillProgress(new SkillProgressPayload("SecretRsn", "Woodcutting", 1000L), res -> latch.countDown(), err -> latch.countDown());
         api.postBossProgress(new BossProgressPayload("SecretRsn", "Cerberus", 50, 1), res -> latch.countDown(), err -> latch.countDown());
-        api.submitBingoProof(new BingoSubmitPayload(1, 1, "SecretRsn", "https://img.test/p.png", "notes"), res -> latch.countDown(), err -> latch.countDown());
 
         Assert.assertTrue("Timed out waiting for async HTTP requests", latch.await(5, TimeUnit.SECONDS));
-        Assert.assertEquals(5, captured.size());
+        Assert.assertEquals(3, captured.size());
 
         for (Request req : captured)
         {
