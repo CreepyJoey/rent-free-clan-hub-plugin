@@ -1,5 +1,8 @@
 package com.clanhub;
 
+import com.clanhub.ClanModels.BingoBoardResponse;
+import com.clanhub.ClanModels.BingoSubmitPayload;
+import com.clanhub.ClanModels.BingoSubmitResponse;
 import com.clanhub.ClanModels.BossProgressPayload;
 import com.clanhub.ClanModels.ClanHubResponse;
 import com.clanhub.ClanModels.ProgressUpdateResponse;
@@ -24,6 +27,8 @@ import okhttp3.ResponseBody;
 @Singleton
 public class ClanApiClient
 {
+    public static final String USER_AGENT =
+        "Rent-Free-Clan-Hub (+https://github.com/CreepyJoey/rent-free-clan-hub-plugin)";
     private static final MediaType JSON_MEDIA_TYPE = MediaType.parse("application/json; charset=utf-8");
 
     private final OkHttpClient okHttpClient;
@@ -53,12 +58,11 @@ public class ClanApiClient
             urlBuilder.addQueryParameter("rsn", rsn.trim());
         }
 
-        Request.Builder reqBuilder = new Request.Builder()
-            .url(urlBuilder.build())
-            .get();
-        applyApiKeyHeader(reqBuilder);
+        Request req = newRequestBuilder(urlBuilder.build())
+            .get()
+            .build();
 
-        enqueueJson(reqBuilder.build(), ClanHubResponse.class, onSuccess, onError);
+        enqueueJson(req, ClanHubResponse.class, onSuccess, onError);
     }
 
     public void postSkillProgress(
@@ -79,6 +83,28 @@ public class ClanApiClient
         postJson("api/v1/progress/boss", payload, ProgressUpdateResponse.class, onSuccess, onError);
     }
 
+    public void fetchBingoBoard(Consumer<BingoBoardResponse> onSuccess, Consumer<String> onError)
+    {
+        HttpUrl base = parseBaseUrl();
+        if (base == null)
+        {
+            onError.accept("Invalid Clan Server URL in plugin settings.");
+            return;
+        }
+        HttpUrl url = base.newBuilder().addPathSegments("api/v1/bingo").build();
+        Request req = newRequestBuilder(url).get().build();
+        enqueueJson(req, BingoBoardResponse.class, onSuccess, onError);
+    }
+
+    public void submitBingoProof(
+        BingoSubmitPayload payload,
+        Consumer<BingoSubmitResponse> onSuccess,
+        Consumer<String> onError
+    )
+    {
+        postJson("api/v1/bingo/submit", payload, BingoSubmitResponse.class, onSuccess, onError);
+    }
+
     private <T> void postJson(
         String pathSegments,
         Object payload,
@@ -96,9 +122,8 @@ public class ClanApiClient
 
         HttpUrl url = base.newBuilder().addPathSegments(pathSegments).build();
         RequestBody body = RequestBody.create(JSON_MEDIA_TYPE, gson.toJson(payload));
-        Request.Builder reqBuilder = new Request.Builder().url(url).post(body);
-        applyApiKeyHeader(reqBuilder);
-        enqueueJson(reqBuilder.build(), responseType, onSuccess, onError);
+        Request req = newRequestBuilder(url).post(body).build();
+        enqueueJson(req, responseType, onSuccess, onError);
     }
 
     private HttpUrl parseBaseUrl()
@@ -116,13 +141,17 @@ public class ClanApiClient
         return HttpUrl.parse(trimmed);
     }
 
-    private void applyApiKeyHeader(Request.Builder builder)
+    private Request.Builder newRequestBuilder(HttpUrl url)
     {
+        Request.Builder builder = new Request.Builder()
+            .url(url)
+            .header("User-Agent", USER_AGENT);
         String apiKey = config.clanApiKey();
         if (apiKey != null && !apiKey.isBlank())
         {
             builder.header("X-Clan-Key", apiKey.trim());
         }
+        return builder;
     }
 
     private <T> void enqueueJson(

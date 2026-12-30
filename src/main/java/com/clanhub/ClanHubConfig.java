@@ -14,7 +14,7 @@ public interface ClanHubConfig extends Config
         keyName = "enableSync",
         name = "Sync with Clan Server",
         description = "Enable syncing Clan announcements, Skill of the Week XP, and Boss of the Week KC.",
-        warning = "Enabling this sends your RuneScape username, active Skill of the Week XP, and Boss of the Week KC to the configured Clan Server URL.",
+        warning = "Enabling this sends your IP address, RuneScape username, active Skill of the Week XP, and Boss of the Week KC to the configured Clan Server URL.",
         position = 1
     )
     default boolean enableSync()
@@ -26,7 +26,7 @@ public interface ClanHubConfig extends Config
         keyName = "serverUrl",
         name = "Clan Server URL",
         description = "Base URL of your clan's API server (e.g. http://localhost:8080 or https://clan.example.com).",
-        warning = "Only connect to a Clan Hub server operated by your clan or someone you trust.",
+        warning = "Only connect to a Clan Hub server operated by your clan or someone you trust. Connecting exposes your IP address to that server.",
         position = 2
     )
     default String serverUrl()
