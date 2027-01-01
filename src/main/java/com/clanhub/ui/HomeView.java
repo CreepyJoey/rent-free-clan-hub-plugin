@@ -73,6 +73,7 @@ public class HomeView extends JPanel
 
         // 1. Clan Header (Name + Tagline + World Pill) wrapped in full-width LEFT_ALIGNMENT containers
         JLabel nameLabel = new JLabel(clan.getClanName(), SwingConstants.CENTER);
+        nameLabel.putClientProperty("html.disable", Boolean.TRUE);
         nameLabel.setFont(FontManager.getRunescapeBoldFont().deriveFont(Font.BOLD, 20f));
         nameLabel.setForeground(ClanTheme.TITLE_ORANGE);
         content.add(fullWidthCentered(nameLabel));
@@ -81,6 +82,7 @@ public class HomeView extends JPanel
         {
             addVerticalSpacer(2);
             JLabel tagLabel = new JLabel(clan.getTagline(), SwingConstants.CENTER);
+            tagLabel.putClientProperty("html.disable", Boolean.TRUE);
             tagLabel.setFont(FontManager.getRunescapeSmallFont());
             tagLabel.setForeground(ClanTheme.TEXT_MUTED);
             content.add(fullWidthCentered(tagLabel));
@@ -89,6 +91,7 @@ public class HomeView extends JPanel
         addVerticalSpacer(6);
         RoundedPanel worldPill = new RoundedPanel(new FlowLayout(FlowLayout.CENTER, 8, 3), 16, ClanTheme.CARD_BG, ClanTheme.CARD_BORDER);
         JLabel worldLbl = new JLabel("World " + clan.getHomeWorld());
+        worldLbl.putClientProperty("html.disable", Boolean.TRUE);
         worldLbl.setFont(FontManager.getRunescapeSmallFont());
         worldLbl.setForeground(ClanTheme.TEXT_PRIMARY);
         worldPill.add(worldLbl);
@@ -282,6 +285,7 @@ public class HomeView extends JPanel
         if (rightMeta != null && !rightMeta.isBlank())
         {
             JLabel meta = new JLabel(rightMeta, SwingConstants.RIGHT);
+            meta.putClientProperty("html.disable", Boolean.TRUE);
             meta.setFont(FontManager.getRunescapeSmallFont());
             meta.setForeground(ClanTheme.TEXT_MUTED);
             row.add(meta, BorderLayout.EAST);
@@ -318,6 +322,7 @@ public class HomeView extends JPanel
 
         String targetText = info != null ? info.getTargetName() : "—";
         JLabel target = new JLabel(targetText, SwingConstants.CENTER);
+        target.putClientProperty("html.disable", Boolean.TRUE);
         target.setFont(FontManager.getRunescapeSmallFont());
         target.setForeground(info != null ? nameColor : ClanTheme.TEXT_MUTED);
         target.setMinimumSize(new Dimension(0, 16));
@@ -357,6 +362,7 @@ public class HomeView extends JPanel
         text.setMinimumSize(new Dimension(0, 24));
 
         JLabel title = new JLabel(info.getTargetName());
+        title.putClientProperty("html.disable", Boolean.TRUE);
         title.setFont(FontManager.getRunescapeSmallFont());
         title.setForeground(titleColor);
         title.setMinimumSize(new Dimension(0, 14));
@@ -382,6 +388,7 @@ public class HomeView extends JPanel
         if (hasUrl)
         {
             btn.setOnClick(() -> LinkBrowser.browse(url));
+            btn.putClientProperty("html.disable", Boolean.TRUE);
             btn.setToolTipText(url);
         }
 

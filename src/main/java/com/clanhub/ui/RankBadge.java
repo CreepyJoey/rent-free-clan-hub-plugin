@@ -18,6 +18,7 @@ public class RankBadge extends JLabel
     {
         super(rankLabel, SwingConstants.CENTER);
         this.rank = rank;
+        putClientProperty("html.disable", Boolean.TRUE);
         setOpaque(false);
         setPreferredSize(new Dimension(32, 18));
         setMinimumSize(new Dimension(32, 18));

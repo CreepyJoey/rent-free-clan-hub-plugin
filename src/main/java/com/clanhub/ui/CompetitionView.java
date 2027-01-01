@@ -65,6 +65,7 @@ public class CompetitionView extends JPanel
         }
 
         JLabel dateRange = new JLabel(challenge.getDateRangeLabel(), SwingConstants.CENTER);
+        dateRange.putClientProperty("html.disable", Boolean.TRUE);
         dateRange.setFont(FontManager.getRunescapeSmallFont());
         dateRange.setForeground(ClanTheme.TEXT_MUTED);
         content.add(fullWidthCentered(dateRange));
@@ -86,6 +87,7 @@ public class CompetitionView extends JPanel
         centerHero.add(iconLabel, BorderLayout.CENTER);
 
         JLabel targetName = new JLabel(challenge.getTargetName(), SwingConstants.CENTER);
+        targetName.putClientProperty("html.disable", Boolean.TRUE);
         targetName.setFont(FontManager.getRunescapeBoldFont().deriveFont(Font.BOLD, 15f));
         targetName.setForeground(isSkill ? ClanTheme.SKILL_GREEN : ClanTheme.HEADER_GOLD);
         targetName.setMinimumSize(new Dimension(0, 18));
@@ -103,11 +105,13 @@ public class CompetitionView extends JPanel
         JPanel timeMeta = new JPanel(new BorderLayout(4, 0));
         timeMeta.setOpaque(false);
         JLabel endLbl = new JLabel(challenge.getEndLabel());
+        endLbl.putClientProperty("html.disable", Boolean.TRUE);
         endLbl.setFont(FontManager.getRunescapeSmallFont().deriveFont(10f));
         endLbl.setForeground(ClanTheme.TEXT_MUTED);
         timeMeta.add(endLbl, BorderLayout.WEST);
 
         JLabel leftLbl = new JLabel(challenge.getTimeLeftLabel(), SwingConstants.RIGHT);
+        leftLbl.putClientProperty("html.disable", Boolean.TRUE);
         leftLbl.setFont(FontManager.getRunescapeSmallFont().deriveFont(10f));
         leftLbl.setForeground(ClanTheme.TEXT_MUTED);
         timeMeta.add(leftLbl, BorderLayout.EAST);
@@ -136,6 +140,7 @@ public class CompetitionView extends JPanel
             leftTagRank.add(youTag, BorderLayout.WEST);
 
             JLabel youRank = new JLabel(you.getRankLabel());
+            youRank.putClientProperty("html.disable", Boolean.TRUE);
             youRank.setFont(FontManager.getRunescapeSmallFont());
             youRank.setForeground(ClanTheme.TEXT_MUTED);
             leftTagRank.add(youRank, BorderLayout.EAST);
@@ -146,6 +151,7 @@ public class CompetitionView extends JPanel
             youNameStack.setMinimumSize(new Dimension(0, 18));
 
             JLabel rsnLbl = new JLabel(you.getRsn());
+            rsnLbl.putClientProperty("html.disable", Boolean.TRUE);
             rsnLbl.setFont(FontManager.getRunescapeBoldFont());
             rsnLbl.setForeground(Color.WHITE);
             rsnLbl.setMinimumSize(new Dimension(0, 14));
@@ -154,6 +160,7 @@ public class CompetitionView extends JPanel
             if (you.getBehindText() != null && !you.getBehindText().isBlank())
             {
                 JLabel behindLbl = new JLabel(you.getBehindText());
+                behindLbl.putClientProperty("html.disable", Boolean.TRUE);
                 behindLbl.setFont(FontManager.getRunescapeSmallFont().deriveFont(10f));
                 behindLbl.setForeground(ClanTheme.TEXT_MUTED);
                 behindLbl.setMinimumSize(new Dimension(0, 12));
@@ -162,6 +169,7 @@ public class CompetitionView extends JPanel
             youCard.add(youNameStack, BorderLayout.CENTER);
 
             JLabel gainedLbl = new JLabel(NUM_FMT.format(you.getGained()) + " " + challenge.getUnitLabel(), SwingConstants.RIGHT);
+            gainedLbl.putClientProperty("html.disable", Boolean.TRUE);
             gainedLbl.setFont(FontManager.getRunescapeBoldFont());
             gainedLbl.setForeground(ClanTheme.HEADER_GOLD);
             youCard.add(gainedLbl, BorderLayout.EAST);
@@ -263,6 +271,7 @@ public class CompetitionView extends JPanel
         row.add(badge, BorderLayout.WEST);
 
         JLabel nameLbl = new JLabel(entry.getRsn());
+        nameLbl.putClientProperty("html.disable", Boolean.TRUE);
         nameLbl.setFont(FontManager.getRunescapeSmallFont());
         nameLbl.setForeground(entry.isYou() ? Color.WHITE : ClanTheme.TEXT_PRIMARY);
         nameLbl.setMinimumSize(new Dimension(0, 16));
